@@ -1,0 +1,79 @@
+name: Deploy database migrations
+
+# Ongoing, reusable workflow for future normal migrations. Unlike
+# migrate-production-repair.yml, this has no hardcoded migration names -
+# it just runs the official `prisma migrate deploy`, which applies
+# whatever migrations in prisma/migrations are not yet recorded as
+# applied. Manual trigger only; never runs automatically.
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_commit:
+        description: "Paste the full commit SHA you see on this page (branch must be main). The run aborts if it does not match exactly."
+        required: true
+        type: string
+      confirm:
+        description: "Type APPLY exactly to actually run migrate deploy. Anything else only shows the status."
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yoyaku-db-migration
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: migrate deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production-db
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Refuse to run from any branch but main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::This workflow may only be dispatched from main. Current ref: ${{ github.ref }}"
+          exit 1
+
+      - name: Verify the commit SHA matches what was reviewed
+        run: |
+          if [ "${{ inputs.expected_commit }}" != "${{ github.sha }}" ]; then
+            echo "::error::expected_commit (${{ inputs.expected_commit }}) does not match the commit actually checked out (${{ github.sha }}). Aborting."
+            exit 1
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies (exact versions from package-lock.json)
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      - name: Show pending migrations (read-only)
+        run: npx prisma migrate status || true
+
+      - name: Apply pending migrations
+        if: inputs.confirm == 'APPLY'
+        run: npx prisma migrate deploy
+
+      - name: Stop without changes
+        if: inputs.confirm != 'APPLY'
+        run: echo "confirm was not APPLY, so nothing was changed. Re-run with confirm=APPLY after reviewing the status above."
+
+      - name: Show final migration status (read-only)
+        if: inputs.confirm == 'APPLY'
+        run: npx prisma migrate status
