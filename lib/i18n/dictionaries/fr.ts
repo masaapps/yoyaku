@@ -24,6 +24,10 @@ const fr: Dictionary = {
     menuError: "Impossible de charger le menu.",
     availabilityCta: "Voir les créneaux disponibles",
     uncategorizedLabel: "Autre",
+    shareButtonLabel: "Partager",
+    shareMessage: (storeName) =>
+      `Voici la page de réservation de ${storeName}. Jetez-y un œil !`,
+    shareCopiedMessage: "Lien copié.",
   },
   signup: {
     title: "Inscription de l'établissement",
@@ -606,6 +610,9 @@ const fr: Dictionary = {
       accountButton: "Identifiants de connexion",
       accountButtonDescription:
         "Modifiez l'e-mail et le mot de passe de connexion à l'espace d'administration.",
+      shareButton: "Recommander Yoyakus",
+      shareButtonDescription:
+        "Obtenez un lien et un QR code pour recommander Yoyakus à d'autres établissements que vous connaissez.",
     },
   },
 };

@@ -23,6 +23,10 @@ const de: Dictionary = {
     menuError: "Das Menü konnte nicht geladen werden.",
     availabilityCta: "Verfügbare Zeiten ansehen",
     uncategorizedLabel: "Sonstiges",
+    shareButtonLabel: "Teilen",
+    shareMessage: (storeName) =>
+      `Hier ist die Buchungsseite von ${storeName}. Schau es dir an!`,
+    shareCopiedMessage: "Link kopiert.",
   },
   signup: {
     title: "Geschäft registrieren",
@@ -605,6 +609,9 @@ const de: Dictionary = {
       accountButton: "Anmeldedaten",
       accountButtonDescription:
         "E-Mail-Adresse und Passwort für die Anmeldung ändern.",
+      shareButton: "Yoyakus weiterempfehlen",
+      shareButtonDescription:
+        "Einen Link und QR-Code erhalten, um Yoyakus anderen Geschäften zu empfehlen.",
     },
   },
 };

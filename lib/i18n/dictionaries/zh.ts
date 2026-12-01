@@ -23,6 +23,9 @@ const zh: Dictionary = {
     menuError: "无法获取菜单。",
     availabilityCta: "查看可预约时间",
     uncategorizedLabel: "其他",
+    shareButtonLabel: "分享",
+    shareMessage: (storeName) => `这是${storeName}的预约页面，欢迎查看。`,
+    shareCopiedMessage: "链接已复制。",
   },
   signup: {
     title: "店铺注册",
@@ -571,6 +574,8 @@ const zh: Dictionary = {
       networkButtonDescription: "设置与附近・连锁店铺的空闲状态联动。",
       accountButton: "登录信息",
       accountButtonDescription: "变更管理画面的登录邮箱・密码。",
+      shareButton: "推荐Yoyakus",
+      shareButtonDescription: "生成链接和二维码，向您认识的店铺推荐Yoyakus。",
     },
   },
 };

@@ -222,6 +222,42 @@ export default function StoreBookingPage() {
 
   const availabilityUrl = `/s/${slug}/booking/availability?${params2.toString()}`;
 
+  async function handleShare() {
+    if (typeof window === "undefined") {
+      return;
+    }
+
+    const shareUrl = window.location.href;
+    const shareText = dictionary.bookingMenu.shareMessage(
+      store?.name ?? "Yoyakus"
+    );
+
+    const nav = navigator as Navigator & {
+      share?: (data?: ShareData) => Promise<void>;
+    };
+
+    if (typeof window !== "undefined" && typeof nav.share === "function") {
+      try {
+        await nav.share({
+          title: store?.name ?? "Yoyakus",
+          text: shareText,
+          url: shareUrl,
+        });
+      } catch {
+        // 共有がキャンセルされた場合は何もしない
+      }
+
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      window.alert(dictionary.bookingMenu.shareCopiedMessage);
+    } catch {
+      // クリップボードが使えない環境では何もしない
+    }
+  }
+
   return (
     <MobileFrame>
       <div className="space-y-4 pb-32 pt-4">
@@ -235,7 +271,19 @@ export default function StoreBookingPage() {
             <span aria-hidden="true">→</span>
           </Link>
 
-          <LanguageSwitcher />
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleShare}
+              aria-label={dictionary.bookingMenu.shareButtonLabel}
+              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 transition active:scale-[0.98]"
+            >
+              <Icon name="share" className="h-3.5 w-3.5" />
+              {dictionary.bookingMenu.shareButtonLabel}
+            </button>
+
+            <LanguageSwitcher />
+          </div>
         </div>
 
         {store ? (

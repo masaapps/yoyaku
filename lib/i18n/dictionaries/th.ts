@@ -23,6 +23,9 @@ const th: Dictionary = {
     menuError: "ไม่สามารถโหลดเมนูได้",
     availabilityCta: "ดูเวลาที่ว่าง",
     uncategorizedLabel: "อื่นๆ",
+    shareButtonLabel: "แชร์",
+    shareMessage: (storeName) => `นี่คือหน้าจองของ ${storeName} ลองดูนะ`,
+    shareCopiedMessage: "คัดลอกลิงก์แล้ว",
   },
   signup: {
     title: "ลงทะเบียนร้านค้า",
@@ -580,6 +583,9 @@ const th: Dictionary = {
       accountButton: "ข้อมูลเข้าสู่ระบบ",
       accountButtonDescription:
         "เปลี่ยนอีเมล・รหัสผ่านสำหรับเข้าสู่ระบบหน้าจัดการ",
+      shareButton: "แนะนำ Yoyakus",
+      shareButtonDescription:
+        "รับลิงก์และ QR โค้ดเพื่อแนะนำ Yoyakus ให้ร้านค้าที่คุณรู้จัก",
     },
   },
 };

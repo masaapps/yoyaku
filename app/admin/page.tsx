@@ -270,6 +270,17 @@ export default async function AdminPage() {
             </Button>
           </Link>
 
+          <Link href="/admin/share">
+            <Button variant="secondary">
+              <span className="flex flex-col items-center gap-0.5">
+                <span>{t.shareButton}</span>
+                <span className="text-sm font-normal opacity-80">
+                  ({t.shareButtonDescription})
+                </span>
+              </span>
+            </Button>
+          </Link>
+
           <LogoutButton />
         </div>
       </div>

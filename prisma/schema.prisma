@@ -321,16 +321,17 @@ model OperatorLoginToken {
 }
 
 model StoreApplication {
-  id            String                  @id @default(cuid())
-  storeName     String
-  applicantName String
-  email         String
-  phone         String?
-  message       String?
-  ipAddress     String?
-  status        StoreApplicationStatus
-  inviteId      String?
-  createdAt     DateTime                @default(now())
+  id                String                  @id @default(cuid())
+  storeName         String
+  applicantName     String
+  email             String
+  phone             String?
+  message           String?
+  ipAddress         String?
+  status            StoreApplicationStatus
+  inviteId          String?
+  referredByStoreId String?
+  createdAt         DateTime                @default(now())
 
   @@index([email, createdAt])
   @@index([ipAddress, createdAt])

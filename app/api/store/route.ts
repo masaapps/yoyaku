@@ -92,6 +92,7 @@ export async function GET() {
   }
 
   return NextResponse.json({
+    id: store.id,
     name: store.name,
     phone: store.phone,
     email: store.email,

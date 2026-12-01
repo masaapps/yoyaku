@@ -23,6 +23,10 @@ const nl: Dictionary = {
     menuError: "Het menu kon niet worden geladen.",
     availabilityCta: "Beschikbare tijden bekijken",
     uncategorizedLabel: "Overig",
+    shareButtonLabel: "Delen",
+    shareMessage: (storeName) =>
+      `Dit is de boekingspagina van ${storeName}. Bekijk het eens!`,
+    shareCopiedMessage: "Link gekopieerd.",
   },
   signup: {
     title: "Winkel registreren",
@@ -601,6 +605,9 @@ const nl: Dictionary = {
       accountButton: "Inloggegevens",
       accountButtonDescription:
         "Wijzig het inlog-e-mailadres en wachtwoord van het beheerscherm.",
+      shareButton: "Yoyakus aanbevelen",
+      shareButtonDescription:
+        "Ontvang een link en QR-code om Yoyakus aan te bevelen bij andere winkels die u kent.",
     },
   },
 };

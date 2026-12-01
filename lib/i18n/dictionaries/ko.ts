@@ -23,6 +23,9 @@ const ko: Dictionary = {
     menuError: "메뉴를 불러올 수 없습니다.",
     availabilityCta: "예약 가능 시간 보기",
     uncategorizedLabel: "기타",
+    shareButtonLabel: "공유",
+    shareMessage: (storeName) => `${storeName}의 예약 페이지입니다. 확인해보세요.`,
+    shareCopiedMessage: "링크를 복사했습니다.",
   },
   signup: {
     title: "매장 등록",
@@ -578,6 +581,9 @@ const ko: Dictionary = {
       accountButton: "로그인 정보",
       accountButtonDescription:
         "관리 화면의 로그인 이메일・비밀번호를 변경합니다.",
+      shareButton: "Yoyakus 소개하기",
+      shareButtonDescription:
+        "지인의 매장에 Yoyakus를 소개할 수 있는 링크・QR코드를 발급합니다.",
     },
   },
 };

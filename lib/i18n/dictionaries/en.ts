@@ -23,6 +23,10 @@ const en: Dictionary = {
     menuError: "Couldn't load the menu.",
     availabilityCta: "See available times",
     uncategorizedLabel: "Other",
+    shareButtonLabel: "Share",
+    shareMessage: (storeName) =>
+      `Here's the booking page for ${storeName}. Take a look!`,
+    shareCopiedMessage: "Link copied.",
   },
   signup: {
     title: "Store registration",
@@ -592,6 +596,9 @@ const en: Dictionary = {
       accountButton: "Login info",
       accountButtonDescription:
         "Change the admin login email address and password.",
+      shareButton: "Refer Yoyakus",
+      shareButtonDescription:
+        "Get a link and QR code to introduce Yoyakus to other stores you know.",
     },
   },
 };

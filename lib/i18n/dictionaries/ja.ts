@@ -23,6 +23,10 @@ const ja: Dictionary = {
     menuError: "メニューを取得できませんでした。",
     availabilityCta: "空き時間を見る",
     uncategorizedLabel: "その他",
+    shareButtonLabel: "シェア",
+    shareMessage: (storeName) =>
+      `${storeName}の予約ページです。よかったらご覧ください。`,
+    shareCopiedMessage: "リンクをコピーしました。",
   },
   signup: {
     title: "店舗登録",
@@ -586,6 +590,9 @@ const ja: Dictionary = {
       accountButton: "ログイン情報",
       accountButtonDescription:
         "管理画面のログインメールアドレス・パスワードを変更します。",
+      shareButton: "Yoyakusを紹介する",
+      shareButtonDescription:
+        "知人の店舗様にYoyakusを紹介するためのリンク・QRコードを発行します。",
     },
   },
 };

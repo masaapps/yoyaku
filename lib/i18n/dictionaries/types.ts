@@ -21,6 +21,9 @@ export type Dictionary = {
     menuError: string;
     availabilityCta: string;
     uncategorizedLabel: string;
+    shareButtonLabel: string;
+    shareMessage: (storeName: string) => string;
+    shareCopiedMessage: string;
   };
   signup: {
     title: string;
@@ -526,6 +529,8 @@ export type Dictionary = {
       networkButtonDescription: string;
       accountButton: string;
       accountButtonDescription: string;
+      shareButton: string;
+      shareButtonDescription: string;
     };
   };
 };

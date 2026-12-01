@@ -23,6 +23,10 @@ const es: Dictionary = {
     menuError: "No se pudo cargar el menú.",
     availabilityCta: "Ver horarios disponibles",
     uncategorizedLabel: "Otros",
+    shareButtonLabel: "Compartir",
+    shareMessage: (storeName) =>
+      `Esta es la página de reservas de ${storeName}. ¡Échale un vistazo!`,
+    shareCopiedMessage: "Enlace copiado.",
   },
   signup: {
     title: "Registro del establecimiento",
@@ -603,6 +607,9 @@ const es: Dictionary = {
       accountButton: "Datos de acceso",
       accountButtonDescription:
         "Cambie el correo y la contraseña de acceso al panel de administración.",
+      shareButton: "Recomendar Yoyakus",
+      shareButtonDescription:
+        "Obtenga un enlace y un código QR para recomendar Yoyakus a otros establecimientos que conozca.",
     },
   },
 };

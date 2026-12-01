@@ -9,6 +9,7 @@ type SubmitStoreApplicationInput = {
   phone?: string;
   message?: string;
   ipAddress: string | null;
+  referredByStoreId?: string;
 };
 
 function baseUrl() {
@@ -20,6 +21,13 @@ export async function submitStoreApplication(input: SubmitStoreApplicationInput)
     `${input.storeName}(${input.applicantName} / ${input.email})`
   );
 
+  const referringStore = input.referredByStoreId
+    ? await prisma.store.findUnique({
+        where: { id: input.referredByStoreId },
+        select: { id: true },
+      })
+    : null;
+
   const application = await prisma.storeApplication.create({
     data: {
       storeName: input.storeName,
@@ -30,6 +38,7 @@ export async function submitStoreApplication(input: SubmitStoreApplicationInput)
       ipAddress: input.ipAddress,
       status: "ISSUED",
       inviteId: invite.id,
+      referredByStoreId: referringStore?.id ?? null,
     },
   });
 

@@ -24,6 +24,7 @@ const applicationSchema = z.object({
   phone: z.string().trim().max(50).optional(),
   message: z.string().trim().max(2000).optional(),
   turnstileToken: z.string().min(1),
+  referredByStoreId: z.string().trim().min(1).max(100).optional(),
 });
 
 async function recordRejected(
@@ -39,6 +40,7 @@ async function recordRejected(
       message: data.message || null,
       ipAddress,
       status: "REJECTED",
+      referredByStoreId: data.referredByStoreId || null,
     },
   });
 }
@@ -107,6 +109,7 @@ export async function POST(request: Request) {
     phone: data.phone,
     message: data.message,
     ipAddress,
+    referredByStoreId: data.referredByStoreId,
   });
 
   return NextResponse.json({ message: GENERIC_SUCCESS_MESSAGE });

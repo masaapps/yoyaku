@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { useSearchParams } from "next/navigation";
 
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
@@ -14,6 +15,9 @@ import {
 } from "@/lib/i18n/locales";
 
 export default function ApplyForm() {
+  const searchParams = useSearchParams();
+  const referredByStoreId = searchParams.get("ref") || "";
+
   const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE);
   const t = dictionaries[locale].storeApplication;
 
@@ -53,6 +57,7 @@ export default function ApplyForm() {
           phone,
           message,
           turnstileToken,
+          referredByStoreId: referredByStoreId || undefined,
         }),
       });
 
