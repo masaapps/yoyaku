@@ -24,6 +24,20 @@ Yoyakuは、小さく始めて段階的に拡張できるマネージドサー�
 
 データベースはNeon PostgreSQLを利用します。Prisma Migrationでスキーマ変更を管理し、本番反映は `prisma migrate deploy` を使用します。
 
+### 本番DB識別情報(2026-12 確認済み・認証情報は含まない)
+
+- Vercelアカウント: YMT(プロジェクト名 `yoyaku`)
+- Neon組織: info@yamato.jp
+- Neonプロジェクト名: `yoyaku`
+- ブランチ名: `production`
+- データベース名: `neondb`
+- Endpoint ID: `ep-red-paper-asjp969b`
+- リージョン: AWS Europe Central 1(Frankfurt)
+- プラン: Free plan
+- 確認方法: Vercel環境変数`DATABASE_URL`のホスト名と、Neon管理画面のEndpoint IDが一致することを確認済み
+
+Vercelの「Storage」タブにはこのデータベースは表示されない(Blob Storeのみ接続済み)。Neon連携はNeon側から直接設定されており、`DATABASE_URL`はVercelの環境変数に「Secret」として保存されているため、一度保存すると画面上で値を再表示できない。
+
 ## バックアップ
 
 バックアップ方針は以下です。
