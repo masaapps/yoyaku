@@ -58,7 +58,9 @@ export default async function AdminSalesPage() {
   const dailySalesMap = new Map<string, DailySales>();
 
   for (const booking of bookings) {
-    const date = formatDateKey(booking.date, store.timezone);
+    // booking.date is stored as the picked wall-clock digits with a "Z"
+    // suffix (not a true UTC instant), so it must be read back with "UTC".
+    const date = formatDateKey(booking.date, "UTC");
     const existingDay =
       dailySalesMap.get(date) ??
       ({

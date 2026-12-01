@@ -122,7 +122,7 @@ export default async function AdminCustomersPage() {
 
                   <div className="rounded-2xl bg-stone-100 p-3">
                     <p className="text-sm font-bold text-stone-900">
-                      {formatDate(customer.lastVisit, store.timezone, intlLocale)}
+                      {formatDate(customer.lastVisit, "UTC", intlLocale)}
                     </p>
                     <p className="text-xs text-stone-500">{t.lastVisitLabel}</p>
                   </div>

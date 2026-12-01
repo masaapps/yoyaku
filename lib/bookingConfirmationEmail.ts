@@ -44,7 +44,10 @@ export async function sendBookingConfirmationEmail(
   booking: BookingConfirmationBooking,
   store: BookingConfirmationStore
 ) {
-  const dateTimeText = formatBookingDateTime(booking.date, store.timezone);
+  // booking.date is stored as the picked wall-clock digits with a "Z" suffix
+  // (not a true UTC instant), so it must be read back with "UTC", never
+  // store.timezone, or the time shown to the customer shifts by the offset.
+  const dateTimeText = formatBookingDateTime(booking.date, "UTC");
 
   const html = `
     <div style="font-family: sans-serif; color: #1c1917; line-height: 1.6;">

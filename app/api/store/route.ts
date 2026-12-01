@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
 
-import { requireAdminApiStore } from "@/lib/adminApiAuth";
+import { hasStoreRoleAtLeast, requireAdminApiStore } from "@/lib/adminApiAuth";
 import { prisma } from "@/lib/prisma";
 import { isSupportedLocale } from "@/lib/i18n/locales";
 
@@ -158,10 +158,21 @@ export async function PATCH(request: Request) {
 }
 
 export async function PUT(request: Request) {
-  const { response, store } = await requireAdminApiStore();
+  const { response, store, role } = await requireAdminApiStore();
 
   if (response) {
     return response;
+  }
+
+  if (!hasStoreRoleAtLeast(role, "STORE_MANAGER")) {
+    return NextResponse.json(
+      {
+        error: "この操作を行う権限がありません。",
+      },
+      {
+        status: 403,
+      }
+    );
   }
 
   const json = await request.json();

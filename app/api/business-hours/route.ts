@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { requireAdminApiStore } from "@/lib/adminApiAuth";
+import { hasStoreRoleAtLeast, requireAdminApiStore } from "@/lib/adminApiAuth";
 import { prisma } from "@/lib/prisma";
 
 const businessHourSchema = z.object({
@@ -73,10 +73,21 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
-  const { response, store } = await requireAdminApiStore();
+  const { response, store, role } = await requireAdminApiStore();
 
   if (response) {
     return response;
+  }
+
+  if (!hasStoreRoleAtLeast(role, "STORE_MANAGER")) {
+    return NextResponse.json(
+      {
+        error: "この操作を行う権限がありません。",
+      },
+      {
+        status: 403,
+      }
+    );
   }
 
   const json = await request.json();

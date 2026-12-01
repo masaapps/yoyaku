@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { requireAdminApiStore } from "@/lib/adminApiAuth";
+import { hasStoreRoleAtLeast, requireAdminApiStore } from "@/lib/adminApiAuth";
 import {
   assertRefundableBooking,
   BookingLifecycleError,
@@ -22,10 +22,21 @@ export async function POST(
   _request: Request,
   context: BookingRefundRouteContext
 ) {
-  const { response, store } = await requireAdminApiStore();
+  const { response, store, role } = await requireAdminApiStore();
 
   if (response) {
     return response;
+  }
+
+  if (!hasStoreRoleAtLeast(role, "STORE_MANAGER")) {
+    return NextResponse.json(
+      {
+        error: "この操作を行う権限がありません。",
+      },
+      {
+        status: 403,
+      }
+    );
   }
 
   const { id } = await context.params;
@@ -77,11 +88,12 @@ export async function POST(
             bookingId: booking.id,
           },
         },
-        booking.paymentStripeAccountId
-          ? {
-              stripeAccount: booking.paymentStripeAccountId,
-            }
-          : undefined
+        {
+          idempotencyKey: `refund_${booking.id}`,
+          ...(booking.paymentStripeAccountId
+            ? { stripeAccount: booking.paymentStripeAccountId }
+            : {}),
+        }
       );
 
       refundId = refund.id;

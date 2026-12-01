@@ -62,12 +62,15 @@ export default async function AdminPage() {
     }),
   ]);
 
+  // booking/shift dates are stored as the picked wall-clock digits with a "Z"
+  // suffix (not a true UTC instant), so they must be read back with "UTC",
+  // never store.timezone, or the displayed/compared date shifts by the offset.
   const todaysBookings = bookings.filter(
-    (booking) => formatDateKey(booking.date, store.timezone) === todayKey
+    (booking) => formatDateKey(booking.date, "UTC") === todayKey
   );
 
   const todaysShifts = shifts.filter(
-    (shift) => formatDateKey(shift.date, store.timezone) === todayKey
+    (shift) => formatDateKey(shift.date, "UTC") === todayKey
   );
 
   function shiftMinutes(startTime: string, endTime: string) {

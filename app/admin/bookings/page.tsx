@@ -62,13 +62,16 @@ export default async function AdminBookingsPage() {
         ) : (
           <div className="space-y-3">
             {bookings.map((booking) => {
+              // booking.date is stored as the picked wall-clock digits with a
+              // "Z" suffix (not a true UTC instant), so it must be read back
+              // with "UTC", never store.timezone.
               const date = new Intl.DateTimeFormat(intlLocale, {
                 year: "numeric",
                 month: "2-digit",
                 day: "2-digit",
                 hour: "2-digit",
                 minute: "2-digit",
-                timeZone: store.timezone,
+                timeZone: "UTC",
               }).format(booking.date);
 
               return (

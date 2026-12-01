@@ -1,5 +1,5 @@
 import { getServerSession } from "next-auth";
-import type { Store } from "@prisma/client";
+import type { Store, StoreMemberRole } from "@prisma/client";
 import { NextResponse } from "next/server";
 
 import { authOptions } from "@/lib/auth";
@@ -46,11 +46,13 @@ type AdminApiStoreResult =
       response: NextResponse;
       store: null;
       adminUserId: null;
+      role: null;
     }
   | {
       response: null;
       store: Store;
       adminUserId: string;
+      role: StoreMemberRole;
     };
 
 export async function requireAdminApiStore(): Promise<AdminApiStoreResult> {
@@ -70,6 +72,7 @@ export async function requireAdminApiStore(): Promise<AdminApiStoreResult> {
       ),
       store: null,
       adminUserId: null,
+      role: null,
     };
   }
 
@@ -80,6 +83,7 @@ export async function requireAdminApiStore(): Promise<AdminApiStoreResult> {
       response: null,
       store: adminStore.store,
       adminUserId: adminStore.adminUserId,
+      role: adminStore.role,
     };
   } catch (error) {
     if (isStoreResolutionError(error)) {
@@ -94,6 +98,7 @@ export async function requireAdminApiStore(): Promise<AdminApiStoreResult> {
         ),
         store: null,
         adminUserId: null,
+        role: null,
       };
     }
 
@@ -108,6 +113,21 @@ export async function requireAdminApiStore(): Promise<AdminApiStoreResult> {
       ),
       store: null,
       adminUserId: null,
+      role: null,
     };
   }
+}
+
+const ROLE_RANK: Record<StoreMemberRole, number> = {
+  STAFF: 0,
+  STORE_MANAGER: 1,
+  ORGANIZATION_ADMIN: 2,
+  PLATFORM_ADMIN: 3,
+};
+
+export function hasStoreRoleAtLeast(
+  role: StoreMemberRole,
+  minimum: StoreMemberRole
+): boolean {
+  return ROLE_RANK[role] >= ROLE_RANK[minimum];
 }
