@@ -28,19 +28,35 @@ export async function submitStoreApplication(input: SubmitStoreApplicationInput)
       })
     : null;
 
-  const application = await prisma.storeApplication.create({
-    data: {
-      storeName: input.storeName,
-      applicantName: input.applicantName,
-      email: input.email,
-      phone: input.phone?.trim() || null,
-      message: input.message?.trim() || null,
-      ipAddress: input.ipAddress,
-      status: "ISSUED",
-      inviteId: invite.id,
-      referredByStoreId: referringStore?.id ?? null,
-    },
-  });
+  const baseData = {
+    storeName: input.storeName,
+    applicantName: input.applicantName,
+    email: input.email,
+    phone: input.phone?.trim() || null,
+    message: input.message?.trim() || null,
+    ipAddress: input.ipAddress,
+    status: "ISSUED" as const,
+    inviteId: invite.id,
+  };
+
+  let application;
+  try {
+    application = await prisma.storeApplication.create({
+      data: {
+        ...baseData,
+        referredByStoreId: referringStore?.id ?? null,
+      },
+    });
+  } catch (error) {
+    // 本番DBに referredByStoreId 列がまだ追加されていない場合のフォールバック。
+    // マイグレーション適用前でもお申し込みフォーム自体は失敗させない。
+    const message = error instanceof Error ? error.message : "";
+    if (message.includes("referredByStoreId")) {
+      application = await prisma.storeApplication.create({ data: baseData });
+    } else {
+      throw error;
+    }
+  }
 
   const inviteUrl = `${baseUrl()}/signup/${invite.token}`;
 
