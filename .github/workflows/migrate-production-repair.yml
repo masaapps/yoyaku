@@ -3,31 +3,29 @@ name: One-time migration history repair
 # ONE-TIME USE ONLY. This workflow exists to fix a specific, known situation:
 # 7 migrations were applied directly via SQL in the past without going
 # through `prisma migrate deploy`, so Prisma's own "_prisma_migrations"
-# bookkeeping table never recorded them as applied. This workflow marks
-# those 7 as applied using the official `prisma migrate resolve --applied`
-# command (no hand-written SQL against _prisma_migrations), then runs the
-# normal `prisma migrate deploy` to apply the one migration that is
-# genuinely still pending. Once this has been run successfully against
-# production, delete this file — future migrations use migrate-deploy.yml
-# instead, which has no hardcoded migration names.
+# bookkeeping table never recorded them as applied. This workflow:
+#   1. Runs read-only checks (migration status + a detailed structure
+#      comparison of the 7 affected tables/columns) so there is no need to
+#      run anything by hand in Neon's SQL editor first.
+#   2. Only if those checks look exactly as expected AND a human explicitly
+#      confirms, marks the 7 as applied using the official
+#      `prisma migrate resolve --applied` command (no hand-written SQL
+#      against _prisma_migrations), then runs the normal
+#      `prisma migrate deploy` to apply the one migration that is
+#      genuinely still pending.
+# Once this has been run successfully against production, delete this file
+# - future migrations use migrate-deploy.yml instead, which has no
+# hardcoded migration names.
 
 on:
   workflow_dispatch:
     inputs:
-      target:
-        description: "Which database to run against."
-        required: true
-        type: choice
-        options:
-          - rehearsal
-          - production
-        default: rehearsal
       expected_commit:
         description: "Paste the full commit SHA you see on this page (branch must be main). The run aborts if it does not match exactly."
         required: true
         type: string
       action:
-        description: "status = read-only check only. resolve_and_deploy = perform the repair."
+        description: "status = read-only checks only, nothing is changed. resolve_and_deploy = perform the repair after the same checks pass."
         required: true
         type: choice
         options:
@@ -48,10 +46,10 @@ concurrency:
 
 jobs:
   repair:
-    name: repair (${{ inputs.target }})
+    name: repair
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment: ${{ inputs.target == 'production' && 'production-db' || 'migration-rehearsal' }}
+    environment: production-db
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
 
@@ -82,6 +80,9 @@ jobs:
       - name: Install dependencies (exact versions from package-lock.json)
         run: npm ci
 
+      - name: Install postgresql-client (for read-only structure checks only)
+        run: sudo apt-get update -y && sudo apt-get install -y --no-install-recommends postgresql-client
+
       - name: Show installed Prisma version
         run: npx prisma --version
 
@@ -91,9 +92,28 @@ jobs:
       - name: Show current migration status (read-only)
         run: npx prisma migrate status || true
 
+      - name: Detailed structure check of the 7 historically-applied migrations (read-only)
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=0 -c "
+          SELECT 'column' AS kind,
+            table_name || '.' || column_name || ' | type=' || data_type ||
+            ' | nullable=' || is_nullable || ' | default=' || COALESCE(column_default, '(none)') AS detail
+          FROM information_schema.columns
+          WHERE table_name IN ('TranslationCache','OperatorLoginToken','StoreApplication','PasswordResetToken','PasswordResetRequestLog','LoginAttempt','AdminLoginOtp','PlatformSetting','Staff')
+          UNION ALL
+          SELECT 'index', indexname || ' | ' || indexdef
+          FROM pg_indexes
+          WHERE tablename IN ('TranslationCache','OperatorLoginToken','StoreApplication','PasswordResetToken','PasswordResetRequestLog','LoginAttempt','AdminLoginOtp')
+          UNION ALL
+          SELECT 'enum', enumlabel
+          FROM pg_enum
+          WHERE enumtypid = (SELECT oid FROM pg_type WHERE typname = 'StoreApplicationStatus')
+          ORDER BY 1, 2;
+          "
+
       - name: Stop here for a status-only run
         if: inputs.action == 'status'
-        run: echo "action was 'status', so stopping after the read-only check above. Nothing was changed."
+        run: echo "action was 'status', so stopping after the read-only checks above. Nothing was changed."
 
       - name: Validate confirm input for resolve_and_deploy
         if: inputs.action == 'resolve_and_deploy' && inputs.confirm != 'APPLY'
