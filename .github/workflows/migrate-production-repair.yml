@@ -36,6 +36,10 @@ on:
         description: "Required only for resolve_and_deploy: type APPLY exactly."
         required: false
         type: string
+      backup_branch_created:
+        description: "Required only for resolve_and_deploy: paste the exact name of the Neon backup branch you just created from the production branch."
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -92,24 +96,126 @@ jobs:
       - name: Show current migration status (read-only)
         run: npx prisma migrate status || true
 
-      - name: Detailed structure check of the 7 historically-applied migrations (read-only)
+      - name: Detailed structure check of the 7 historically-applied migrations (read-only, auto-fails on any mismatch)
         run: |
-          psql "$DATABASE_URL" -v ON_ERROR_STOP=0 -c "
-          SELECT 'column' AS kind,
-            table_name || '.' || column_name || ' | type=' || data_type ||
-            ' | nullable=' || is_nullable || ' | default=' || COALESCE(column_default, '(none)') AS detail
-          FROM information_schema.columns
-          WHERE table_name IN ('TranslationCache','OperatorLoginToken','StoreApplication','PasswordResetToken','PasswordResetRequestLog','LoginAttempt','AdminLoginOtp','PlatformSetting','Staff')
-          UNION ALL
-          SELECT 'index', indexname || ' | ' || indexdef
-          FROM pg_indexes
-          WHERE tablename IN ('TranslationCache','OperatorLoginToken','StoreApplication','PasswordResetToken','PasswordResetRequestLog','LoginAttempt','AdminLoginOtp')
-          UNION ALL
-          SELECT 'enum', enumlabel
-          FROM pg_enum
-          WHERE enumtypid = (SELECT oid FROM pg_type WHERE typname = 'StoreApplicationStatus')
-          ORDER BY 1, 2;
-          "
+          set -e
+
+          # Golden reference: captured from a disposable local Postgres with
+          # exactly the first 28 migrations applied (i.e. the same state
+          # production is expected to be in right now, before this repair).
+          cat > /tmp/golden_columns_enum.txt <<'GOLDEN_EOF'
+          column|AdminLoginOtp.adminUserId|type=text|nullable=NO|default=(none)
+          column|AdminLoginOtp.codeHash|type=text|nullable=NO|default=(none)
+          column|AdminLoginOtp.consumedAt|type=timestamp without time zone|nullable=YES|default=(none)
+          column|AdminLoginOtp.createdAt|type=timestamp without time zone|nullable=NO|default=CURRENT_TIMESTAMP
+          column|AdminLoginOtp.expiresAt|type=timestamp without time zone|nullable=NO|default=(none)
+          column|AdminLoginOtp.id|type=text|nullable=NO|default=(none)
+          column|LoginAttempt.createdAt|type=timestamp without time zone|nullable=NO|default=CURRENT_TIMESTAMP
+          column|LoginAttempt.id|type=text|nullable=NO|default=(none)
+          column|LoginAttempt.identifier|type=text|nullable=NO|default=(none)
+          column|LoginAttempt.scope|type=text|nullable=NO|default=(none)
+          column|OperatorLoginToken.adminUserId|type=text|nullable=NO|default=(none)
+          column|OperatorLoginToken.createdAt|type=timestamp without time zone|nullable=NO|default=CURRENT_TIMESTAMP
+          column|OperatorLoginToken.expiresAt|type=timestamp without time zone|nullable=NO|default=(none)
+          column|OperatorLoginToken.id|type=text|nullable=NO|default=(none)
+          column|OperatorLoginToken.token|type=text|nullable=NO|default=(none)
+          column|OperatorLoginToken.usedAt|type=timestamp without time zone|nullable=YES|default=(none)
+          column|PasswordResetRequestLog.createdAt|type=timestamp without time zone|nullable=NO|default=CURRENT_TIMESTAMP
+          column|PasswordResetRequestLog.email|type=text|nullable=NO|default=(none)
+          column|PasswordResetRequestLog.id|type=text|nullable=NO|default=(none)
+          column|PasswordResetRequestLog.ipAddress|type=text|nullable=YES|default=(none)
+          column|PasswordResetToken.adminUserId|type=text|nullable=NO|default=(none)
+          column|PasswordResetToken.createdAt|type=timestamp without time zone|nullable=NO|default=CURRENT_TIMESTAMP
+          column|PasswordResetToken.expiresAt|type=timestamp without time zone|nullable=NO|default=(none)
+          column|PasswordResetToken.id|type=text|nullable=NO|default=(none)
+          column|PasswordResetToken.token|type=text|nullable=NO|default=(none)
+          column|PasswordResetToken.usedAt|type=timestamp without time zone|nullable=YES|default=(none)
+          column|PlatformSetting.createdAt|type=timestamp without time zone|nullable=NO|default=CURRENT_TIMESTAMP
+          column|PlatformSetting.id|type=text|nullable=NO|default='singleton'::text
+          column|PlatformSetting.storeNetworkEnabled|type=boolean|nullable=NO|default=false
+          column|PlatformSetting.trialModeEnabled|type=boolean|nullable=NO|default=true
+          column|PlatformSetting.updatedAt|type=timestamp without time zone|nullable=NO|default=(none)
+          column|Staff.active|type=boolean|nullable=NO|default=true
+          column|Staff.createdAt|type=timestamp without time zone|nullable=NO|default=CURRENT_TIMESTAMP
+          column|Staff.gender|type=text|nullable=YES|default=(none)
+          column|Staff.id|type=text|nullable=NO|default=(none)
+          column|Staff.label|type=text|nullable=NO|default=''::text
+          column|Staff.name|type=text|nullable=NO|default=(none)
+          column|Staff.skills|type=ARRAY|nullable=YES|default=(none)
+          column|Staff.storeId|type=text|nullable=NO|default=(none)
+          column|Staff.updatedAt|type=timestamp without time zone|nullable=NO|default=(none)
+          column|StoreApplication.applicantName|type=text|nullable=NO|default=(none)
+          column|StoreApplication.createdAt|type=timestamp without time zone|nullable=NO|default=CURRENT_TIMESTAMP
+          column|StoreApplication.email|type=text|nullable=NO|default=(none)
+          column|StoreApplication.id|type=text|nullable=NO|default=(none)
+          column|StoreApplication.inviteId|type=text|nullable=YES|default=(none)
+          column|StoreApplication.ipAddress|type=text|nullable=YES|default=(none)
+          column|StoreApplication.message|type=text|nullable=YES|default=(none)
+          column|StoreApplication.phone|type=text|nullable=YES|default=(none)
+          column|StoreApplication.status|type=USER-DEFINED|nullable=NO|default=(none)
+          column|StoreApplication.storeName|type=text|nullable=NO|default=(none)
+          column|TranslationCache.createdAt|type=timestamp without time zone|nullable=NO|default=CURRENT_TIMESTAMP
+          column|TranslationCache.id|type=text|nullable=NO|default=(none)
+          column|TranslationCache.sourceText|type=text|nullable=NO|default=(none)
+          column|TranslationCache.sourceTextHash|type=text|nullable=NO|default=(none)
+          column|TranslationCache.targetLocale|type=text|nullable=NO|default=(none)
+          column|TranslationCache.translatedText|type=text|nullable=NO|default=(none)
+          column|TranslationCache.updatedAt|type=timestamp without time zone|nullable=NO|default=(none)
+          enum|ISSUED
+          enum|REJECTED
+          GOLDEN_EOF
+          sort /tmp/golden_columns_enum.txt -o /tmp/golden_columns_enum.txt
+
+          cat > /tmp/golden_index_names.txt <<'GOLDEN_EOF'
+          AdminLoginOtp_adminUserId_consumedAt_expiresAt_idx
+          AdminLoginOtp_pkey
+          LoginAttempt_pkey
+          LoginAttempt_scope_identifier_createdAt_idx
+          OperatorLoginToken_pkey
+          OperatorLoginToken_token_key
+          PasswordResetRequestLog_email_createdAt_idx
+          PasswordResetRequestLog_ipAddress_createdAt_idx
+          PasswordResetRequestLog_pkey
+          PasswordResetToken_pkey
+          PasswordResetToken_token_key
+          StoreApplication_email_createdAt_idx
+          StoreApplication_ipAddress_createdAt_idx
+          StoreApplication_pkey
+          TranslationCache_pkey
+          TranslationCache_sourceTextHash_targetLocale_key
+          GOLDEN_EOF
+          sort /tmp/golden_index_names.txt -o /tmp/golden_index_names.txt
+
+          psql "$DATABASE_URL" -t -A -v ON_ERROR_STOP=1 -c "
+            SELECT 'column|' || table_name || '.' || column_name || '|type=' || data_type ||
+              '|nullable=' || is_nullable || '|default=' || COALESCE(column_default, '(none)')
+            FROM information_schema.columns
+            WHERE table_name IN ('TranslationCache','OperatorLoginToken','StoreApplication','PasswordResetToken','PasswordResetRequestLog','LoginAttempt','AdminLoginOtp','PlatformSetting','Staff')
+            UNION ALL
+            SELECT 'enum|' || enumlabel
+            FROM pg_enum
+            WHERE enumtypid = (SELECT oid FROM pg_type WHERE typname = 'StoreApplicationStatus');
+          " | sort > /tmp/actual_columns_enum.txt
+
+          psql "$DATABASE_URL" -t -A -v ON_ERROR_STOP=1 -c "
+            SELECT indexname FROM pg_indexes
+            WHERE tablename IN ('TranslationCache','OperatorLoginToken','StoreApplication','PasswordResetToken','PasswordResetRequestLog','LoginAttempt','AdminLoginOtp');
+          " | sort > /tmp/actual_index_names.txt
+
+          echo "--- column/enum diff (empty = exact match) ---"
+          if ! diff /tmp/golden_columns_enum.txt /tmp/actual_columns_enum.txt; then
+            echo "::error::Production's column/enum structure for the 7 historically-applied migrations does not exactly match what was expected. Aborting before any write."
+            exit 1
+          fi
+          echo "Columns and enum values match exactly."
+
+          echo "--- missing expected indexes (empty = all present) ---"
+          MISSING_INDEXES=$(comm -23 /tmp/golden_index_names.txt /tmp/actual_index_names.txt)
+          if [ -n "$MISSING_INDEXES" ]; then
+            echo "::error::Expected index(es) missing: $MISSING_INDEXES. Aborting before any write."
+            exit 1
+          fi
+          echo "All expected indexes are present."
 
       - name: Stop here for a status-only run
         if: inputs.action == 'status'
@@ -120,6 +226,16 @@ jobs:
         run: |
           echo "::error::resolve_and_deploy requires the 'confirm' input to be exactly APPLY. Aborting without changing anything."
           exit 1
+
+      - name: Require a fresh Neon backup branch before any write
+        if: inputs.action == 'resolve_and_deploy' && inputs.confirm == 'APPLY' && inputs.backup_branch_created == ''
+        run: |
+          echo "::error::backup_branch_created is required for resolve_and_deploy. Create a branch from Neon's production branch first, then re-run with its name in this field. Aborting without changing anything."
+          exit 1
+
+      - name: Record the backup branch name used for this run
+        if: inputs.action == 'resolve_and_deploy' && inputs.confirm == 'APPLY'
+        run: echo "Recovery point for this run is Neon branch '${{ inputs.backup_branch_created }}', created from production just before this run."
 
       - name: Safety check - pending migrations must be exactly the expected one
         if: inputs.action == 'resolve_and_deploy' && inputs.confirm == 'APPLY'
