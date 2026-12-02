@@ -344,8 +344,22 @@ export default function CustomerPageClient() {
                 />
 
                 <span className="text-sm leading-6 text-stone-700">
-                  利用規約、プライバシーポリシーおよび
-                  キャンセルポリシーに同意します。
+                  <Link
+                    href="/legal/terms"
+                    target="_blank"
+                    className="font-bold text-[#FF440D] underline"
+                  >
+                    利用規約
+                  </Link>
+                  、
+                  <Link
+                    href="/legal/privacy"
+                    target="_blank"
+                    className="font-bold text-[#FF440D] underline"
+                  >
+                    プライバシーポリシー
+                  </Link>
+                  およびキャンセルポリシーに同意します。
                 </span>
               </label>
             </Card>

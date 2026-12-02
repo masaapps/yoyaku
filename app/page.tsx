@@ -231,6 +231,18 @@ export default function LandingPage() {
             こちらからログイン
           </Link>
         </p>
+
+        <footer className="mt-8 flex flex-wrap justify-center gap-x-4 gap-y-2 border-t border-green-900/10 pt-4 text-xs text-green-900/60">
+          <Link href="/legal/terms" className="underline underline-offset-2">
+            利用規約
+          </Link>
+          <Link href="/legal/privacy" className="underline underline-offset-2">
+            プライバシーポリシー
+          </Link>
+          <Link href="/legal/tokushoho" className="underline underline-offset-2">
+            特定商取引法に基づく表記
+          </Link>
+        </footer>
       </div>
     </MobileFrame>
   );

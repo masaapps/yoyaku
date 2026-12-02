@@ -64,6 +64,7 @@ export default function StoreBookingPage() {
   const [menuLoadFailed, setMenuLoadFailed] = useState(false);
   const [people, setPeople] = useState(1);
   const [store, setStore] = useState<StoreInfo | null>(null);
+  const [storeNotFound, setStoreNotFound] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(UNCATEGORIZED_KEY);
   const [ownerAdminLocale, setOwnerAdminLocale] = useState(DEFAULT_LOCALE);
 
@@ -79,7 +80,12 @@ export default function StoreBookingPage() {
         | StoreInfo
         | null;
 
-      if (!isMounted || !response.ok || !data) {
+      if (!isMounted) {
+        return;
+      }
+
+      if (!response.ok || !data) {
+        setStoreNotFound(true);
         return;
       }
 
@@ -256,6 +262,22 @@ export default function StoreBookingPage() {
     } catch {
       // クリップボードが使えない環境では何もしない
     }
+  }
+
+  if (storeNotFound) {
+    return (
+      <MobileFrame>
+        <div className="flex min-h-[60vh] flex-col items-center justify-center space-y-4 px-6 text-center">
+          <Icon name="warning" className="h-10 w-10 text-stone-400" />
+          <p className="text-base font-bold text-stone-700">
+            この店舗は現在ご利用いただけません。
+          </p>
+          <p className="text-sm text-stone-500">
+            URLが正しいかご確認いただくか、お店に直接お問い合わせください。
+          </p>
+        </div>
+      </MobileFrame>
+    );
   }
 
   return (
