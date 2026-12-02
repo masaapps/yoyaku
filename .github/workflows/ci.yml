@@ -21,6 +21,20 @@ jobs:
     name: quality-gate
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: yoyaku_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
       DATABASE_URL: postgresql://ci:ci@localhost:5432/yoyaku_ci?schema=public
       NEXTAUTH_SECRET: ci-only-nextauth-secret-at-least-32-characters
@@ -47,6 +61,9 @@ jobs:
 
       - name: Generate Prisma client
         run: npx prisma generate
+
+      - name: Apply migrations to the CI database (isolated, disposable, never production)
+        run: npx prisma migrate deploy
 
       - name: Type check
         run: npx tsc --noEmit
