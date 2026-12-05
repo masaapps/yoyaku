@@ -19,13 +19,14 @@ test(
     try {
       const events: string[] = [];
 
-      async function runWithLock(label: string, holdMs: number) {
+      async function runWithLock(label: string, holdMs: number, onAcquired?: () => void) {
         await prisma.$transaction(
           async (tx) => {
             await acquireBookingLocks(tx, "store-concurrency-test", "2026-12-25", [
               "田中",
             ]);
             events.push(`${label}:acquired`);
+            onAcquired?.();
             await new Promise((resolve) => setTimeout(resolve, holdMs));
             events.push(`${label}:released`);
           },
@@ -37,7 +38,16 @@ test(
       // for the exact same lock key. If locking works, B cannot acquire
       // until A has fully released, so the order must be A-acquired,
       // A-released, B-acquired, B-released (never interleaved).
-      await Promise.all([runWithLock("A", 300), runWithLock("B", 0)]);
+      // B is started only after A holds the lock; starting both at once let B
+      // win the race occasionally, which made this test flaky (YD-5).
+      let markAcquired: () => void = () => {};
+      const aHoldsLock = new Promise<void>((resolve) => {
+        markAcquired = resolve;
+      });
+      const a = runWithLock("A", 300, markAcquired);
+      await aHoldsLock;
+      const b = runWithLock("B", 0);
+      await Promise.all([a, b]);
 
       const acquiredIndex = (label: string) => events.indexOf(`${label}:acquired`);
       const releasedIndex = (label: string) => events.indexOf(`${label}:released`);
